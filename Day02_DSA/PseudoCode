@@ -1,45 +1,68 @@
-BST INSERT(node, name)
+Question 1: Build a Binary Search Tree of product categories (insert, search) and print the inorder, preorder and postorder traversals for 15 sample categories.
+
+INSERT(node, name)
   IF node empty THEN RETURN new node
-  IF name < node.name THEN insert into left
-  ELSE IF name > node.name THEN insert into right
+  IF name < node.name THEN node.left = INSERT(node.left, name)
+  ELSE IF name > node.name THEN node.right = INSERT(node.right, name)
   RETURN node
 
-BST SEARCH(name)
+SEARCH(name)
   node = root
   WHILE node exists
     IF name = node.name THEN RETURN true
-    go left if name is smaller, else right
+    IF name < node.name THEN node = node.left
+    ELSE node = node.right
   RETURN false
 
-TRAVERSALS
-  inorder: left, node, right
-  preorder: node, left, right
-  postorder: left, right, node
+INORDER: left, node, right
+PREORDER: node, left, right
+POSTORDER: left, right, node
+Insert 15 categories and print all three
 
-HASH TABLE (chaining)
-  INDEX(key) = hash(key) mod capacity
-  PUT(key, value): search chain at INDEX; update if found, else add to chain
-  GET(key): search chain at INDEX; return value or nothing
-  compare look-up time with built-in HashMap
+Question 2: Implement a small hash table with chaining for SKU look-up, demonstrate one collision, then solve the same problem with the built-in hash map and compare the look-up time for 100,000 SKUs.
 
-DEPLOYMENT ORDER (BFS topological sort)
-  count unmet dependencies of each service
-  queue = services with count 0
-  WHILE queue not empty
-    s = remove front; add s to order
-    FOR each service depending on s
-      reduce its count; IF 0 THEN add to queue
-  IF order has fewer services than the graph THEN report circular dependency
+INDEX(sku) = hash(sku) mod capacity
 
-BUSIEST 3 HOURS (sliding window of 180 minutes)
-  sum = total of first 180 values; best = sum; start = 0
-  FOR i = 180 TO n - 1
-    sum = sum + value[i] - value[i - 180]
-    IF sum > best THEN best = sum; start = i - 179
+PUT(sku, name)
+  search the chain at INDEX(sku)
+  IF found THEN update ELSE add to chain
 
-GIFT CARD PAIRS (sorted, distinct values)
-  left = 0, right = n - 1
-  WHILE left < right
+GET(sku)
+  search the chain at INDEX(sku)
+  RETURN name, or nothing
+
+Collision: SKU-Aa and SKU-BB get the same index
+Time 100,000 look-ups in own table and in HashMap
+
+Question 3: Model microservice deployment dependencies (cart → pricing → inventory, and so on) as a graph; produce a valid deployment order with BFS/DFS and detect a circular dependency.
+
+count the dependencies of each service
+queue = services with count 0
+WHILE queue not empty
+  s = remove from queue, add s to order
+  FOR each service depending on s
+    reduce its count
+    IF count = 0 THEN add it to queue
+IF order misses any service THEN report circular dependency
+
+Question 4: Given requests-per-minute for 24 hours, find the busiest continuous 3-hour window using a sliding window.
+
+size = 180 minutes
+sum = total of first 180 values
+best = sum, start = 0
+FOR i = 180 TO 1439
+  sum = sum + a[i] - a[i - 180]
+  IF sum > best THEN best = sum, start = i - 179
+PRINT window from start to start + 180
+
+Question 5: Given a sorted list of order values, use two pointers to find all pairs that add up to a gift-card value.
+
+left = 0, right = n - 1        (values are distinct)
+WHILE left < right
+  s = a[left] + a[right]
+  IF s = target THEN record pair, left + 1, right - 1
+  ELSE IF s < target THEN left + 1
+  ELSE right - 1
     s = value[left] + value[right]
     IF s = target THEN record pair; left + 1; right - 1
     ELSE IF s < target THEN left + 1
