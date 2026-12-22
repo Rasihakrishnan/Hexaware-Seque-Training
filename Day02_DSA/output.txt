@@ -1,21 +1,32 @@
+===== INPUT =====
+DAY 2 SAMPLE INPUT
+Categories: Kitchen, Electronics, Sports, Books, Grocery, Music, Toys, Beauty, Clothing, Furniture, Health, Laptops, Office, Pets, Watches
+Search: Toys, Garden
+SKUs: SKU-Aa=Keyboard, SKU-BB=Mouse, plus SKU0 to SKU99999
+Dependencies (A -> B means A depends on B): cart->pricing, pricing->inventory, inventory->database, checkout->cart; then database->cart (cycle)
+Requests: 1440 per-minute values from Random(1): 900-999 from 18:00 to 21:00, otherwise 200-299; window 180
+Gift cards: 100, 200, 300, 450, 550, 700, 800, 900; target 1000
+ 
+===== OUTPUT =====
 --- Task 1: Category BST ---
 Inorder:   [Beauty, Books, Clothing, Electronics, Furniture, Grocery, Health, Kitchen, Laptops, Music, Office, Pets, Sports, Toys, Watches]
 Preorder:  [Kitchen, Electronics, Books, Beauty, Clothing, Grocery, Furniture, Health, Sports, Music, Laptops, Office, Pets, Toys, Watches]
 Postorder: [Beauty, Clothing, Books, Furniture, Health, Grocery, Electronics, Laptops, Pets, Office, Music, Watches, Toys, Sports, Kitchen]
 Search Toys: true, Search Garden: false
-
+ 
 --- Task 2: SKU look-up ---
 Buckets: 0 and 0 (collision)
 Values: Keyboard, Mouse
 100000 look-ups: own 8.6 ms, HashMap 7.8 ms
-
+ 
 --- Task 3: Deployment order ---
 Order: [database, inventory, pricing, cart, checkout]
 After adding database -> cart: Circular dependency detected
-
+ 
 --- Task 4: Busiest 3 hours ---
 Busiest window: 18:00 to 21:00
-
+ 
 --- Task 5: Gift card pairs ---
 Values: [100, 200, 300, 450, 550, 700, 800, 900], target 1000
 Pairs: [(100, 900), (200, 800), (300, 700), (450, 550)]
+ 
