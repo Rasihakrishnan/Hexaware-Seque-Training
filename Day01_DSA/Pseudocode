@@ -1,7 +1,6 @@
-LOAD ORDERS
-  skip header line
-  FOR each line in orders.csv
-    split by comma; create Order(id, customer, amount, createdAt); add to list
+Question 1: Load orders.csv (orderId, customerId, amount, createdAt). Implement linear search and binary search to retrieve an order by ID, benchmark both on 50,000 records and explain the observed difference.
+
+Read orders.csv, skip header, create an Order for each line
 
 LINEAR SEARCH(orders, id)
   FOR each order
@@ -17,44 +16,64 @@ BINARY SEARCH(orders sorted by id, id)
     ELSE high = mid - 1
   RETURN not found
 
-BUBBLE SORT (amount, highest first)
-  FOR pass = 1 TO n - 1
-    swapped = false
-    FOR i = 0 TO n - pass - 1
-      IF a[i] < a[i+1] THEN swap; swapped = true
-    IF NOT swapped THEN stop
+BENCHMARK: time 1000 searches of each on 50,000 records
 
-MERGE SORT (highest first)
+Difference: linear checks orders one by one, O(n).
+Binary halves the range each step, O(log n), so it is much faster.
+
+Question 2: Implement one O(n²) and one O(n log n) sorting algorithm in Java to rank orders by amount (descending). Trace the first three passes on paper and compare both against the built-in sort on 10,000 records.
+
+BUBBLE SORT, O(n²)
+  FOR pass = 1 TO n - 1
+    FOR i = 0 TO n - pass - 1
+      IF a[i] < a[i+1] THEN swap
+    IF no swaps THEN stop
+
+MERGE SORT, O(n log n)
   width = 1
   WHILE width < n
-    FOR each pair of neighbouring blocks of size width
-      merge them, always taking the larger front value
+    merge neighbouring blocks of size width, larger value first
     width = width * 2
 
-BENCHMARK
-  record start time; run method; time taken = end time - start time
-  compare both sorts with the built-in sort
+Time both and the built-in sort on 10,000 records
 
-FIND DUPLICATES
-  seen = empty hash set
-  FOR each order
-    key = customer + amount + createdAt up to the minute
-    IF key in seen THEN flag order ELSE add key
+Question 3: Detect duplicate orders (same customerId and amount within the same minute) using a hash-based structure. State the time and space complexity.
 
-STACK (undo)
-  PUSH(x): if full, double the array; put x on top
-  POP: if empty return nothing; remove and return top
+seen = empty hash set
+FOR each order
+  key = customerId + amount + date and time up to the minute
+  IF key in seen THEN flag duplicate
+  ELSE add key to seen
 
-QUEUE (dispatch)
-  ENQUEUE(x): add node at rear
-  DEQUEUE: if empty return nothing; remove and return front node
-  compare both with the built-in ArrayDeque
+Time: O(n) average    Space: O(n)
 
-GREEDY CHANGE(coins high to low, amount)
+Question 4: Build your own Stack to support 'undo last order edit' and your own Queue to model the dispatch line; then replace them with the built-in equivalents and compare.
+
+STACK (last in, first out)
+  PUSH(x): put x on top
+  POP: IF empty RETURN nothing ELSE remove and return top
+
+QUEUE (first in, first out)
+  ENQUEUE(x): add x at rear
+  DEQUEUE: IF empty RETURN nothing ELSE remove and return front
+
+Repeat with built-in ArrayDeque
+Compare: same results, built-in needs less code
+
+Question 5: Compute the minimum number of notes/coins for a refund amount using a greedy approach. Show one denomination set where greedy fails and solve it with dynamic programming.
+
+GREEDY(coins high to low, amount)
   FOR each coin
-    WHILE amount >= coin: take coin; amount = amount - coin
+    WHILE amount >= coin
+      take coin, amount = amount - coin
 
-DP CHANGE(coins, amount)
+Greedy fails: coins {4,3,1}, amount 6 gives 4+1+1
+
+DYNAMIC PROGRAMMING(coins, amount)
+  best[0] = 0
+  FOR v = 1 TO amount
+    best[v] = 1 + smallest best[v - coin], coin <= v
+  Trace back the chosen coins: 3+3
   best[0] = 0
   FOR v = 1 TO amount
     best[v] = 1 + smallest best[v - coin] over all coin <= v; remember that coin
