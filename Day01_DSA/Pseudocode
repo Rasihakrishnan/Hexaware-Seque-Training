@@ -1,0 +1,61 @@
+LOAD ORDERS
+  skip header line
+  FOR each line in orders.csv
+    split by comma; create Order(id, customer, amount, createdAt); add to list
+
+LINEAR SEARCH(orders, id)
+  FOR each order
+    IF order.id = id THEN RETURN order
+  RETURN not found
+
+BINARY SEARCH(orders sorted by id, id)
+  low = 0, high = n - 1
+  WHILE low <= high
+    mid = (low + high) / 2
+    IF orders[mid].id = id THEN RETURN orders[mid]
+    ELSE IF orders[mid].id < id THEN low = mid + 1
+    ELSE high = mid - 1
+  RETURN not found
+
+BUBBLE SORT (amount, highest first)
+  FOR pass = 1 TO n - 1
+    swapped = false
+    FOR i = 0 TO n - pass - 1
+      IF a[i] < a[i+1] THEN swap; swapped = true
+    IF NOT swapped THEN stop
+
+MERGE SORT (highest first)
+  width = 1
+  WHILE width < n
+    FOR each pair of neighbouring blocks of size width
+      merge them, always taking the larger front value
+    width = width * 2
+
+BENCHMARK
+  record start time; run method; time taken = end time - start time
+  compare both sorts with the built-in sort
+
+FIND DUPLICATES
+  seen = empty hash set
+  FOR each order
+    key = customer + amount + createdAt up to the minute
+    IF key in seen THEN flag order ELSE add key
+
+STACK (undo)
+  PUSH(x): if full, double the array; put x on top
+  POP: if empty return nothing; remove and return top
+
+QUEUE (dispatch)
+  ENQUEUE(x): add node at rear
+  DEQUEUE: if empty return nothing; remove and return front node
+  compare both with the built-in ArrayDeque
+
+GREEDY CHANGE(coins high to low, amount)
+  FOR each coin
+    WHILE amount >= coin: take coin; amount = amount - coin
+
+DP CHANGE(coins, amount)
+  best[0] = 0
+  FOR v = 1 TO amount
+    best[v] = 1 + smallest best[v - coin] over all coin <= v; remember that coin
+  follow remembered coins back from amount to 0
