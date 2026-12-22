@@ -1,0 +1,46 @@
+BST INSERT(node, name)
+  IF node empty THEN RETURN new node
+  IF name < node.name THEN insert into left
+  ELSE IF name > node.name THEN insert into right
+  RETURN node
+
+BST SEARCH(name)
+  node = root
+  WHILE node exists
+    IF name = node.name THEN RETURN true
+    go left if name is smaller, else right
+  RETURN false
+
+TRAVERSALS
+  inorder: left, node, right
+  preorder: node, left, right
+  postorder: left, right, node
+
+HASH TABLE (chaining)
+  INDEX(key) = hash(key) mod capacity
+  PUT(key, value): search chain at INDEX; update if found, else add to chain
+  GET(key): search chain at INDEX; return value or nothing
+  compare look-up time with built-in HashMap
+
+DEPLOYMENT ORDER (BFS topological sort)
+  count unmet dependencies of each service
+  queue = services with count 0
+  WHILE queue not empty
+    s = remove front; add s to order
+    FOR each service depending on s
+      reduce its count; IF 0 THEN add to queue
+  IF order has fewer services than the graph THEN report circular dependency
+
+BUSIEST 3 HOURS (sliding window of 180 minutes)
+  sum = total of first 180 values; best = sum; start = 0
+  FOR i = 180 TO n - 1
+    sum = sum + value[i] - value[i - 180]
+    IF sum > best THEN best = sum; start = i - 179
+
+GIFT CARD PAIRS (sorted, distinct values)
+  left = 0, right = n - 1
+  WHILE left < right
+    s = value[left] + value[right]
+    IF s = target THEN record pair; left + 1; right - 1
+    ELSE IF s < target THEN left + 1
+    ELSE right - 1
