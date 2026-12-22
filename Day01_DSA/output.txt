@@ -1,0 +1,35 @@
+Loaded 50000 orders
+
+--- Task 1: Search ---
+Linear: 45000,1172,7915.0,2026-12-01T04:05:04
+Binary: 45000,1172,7915.0,2026-12-01T04:05:04
+1000 searches: linear 60.28 ms, binary 0.59 ms
+
+--- Task 2: Sorting ---
+Input:         [4088, 1734, 1673, 1992, 5832, 1898, 6854, 6589]
+Bubble pass 1: [4088, 1734, 1992, 5832, 1898, 6854, 6589, 1673]
+Bubble pass 2: [4088, 1992, 5832, 1898, 6854, 6589, 1734, 1673]
+Bubble pass 3: [4088, 5832, 1992, 6854, 6589, 1898, 1734, 1673]
+Merge pass 1: [4088, 1734, 1992, 1673, 5832, 1898, 6854, 6589]
+Merge pass 2: [4088, 1992, 1734, 1673, 6854, 6589, 5832, 1898]
+Merge pass 3: [6854, 6589, 5832, 4088, 1992, 1898, 1734, 1673]
+10000 records: bubble 124.4 ms, merge 6.5 ms, built-in 20.2 ms
+Results match: true
+
+--- Task 3: Duplicates ---
+Found 10
+5000,2230,8996.0,2026-12-01T15:17:34
+10000,1792,9111.0,2026-12-01T03:52:06
+15000,4472,9220.0,2026-12-01T13:41:53
+
+--- Task 4: Stack and Queue ---
+Own stack undo: Address changed
+Own queue dispatch: Order 101
+ArrayDeque undo: Address changed
+ArrayDeque dispatch: Order 101
+
+--- Task 5: Refund change ---
+Greedy 788: [500, 200, 50, 20, 10, 5, 2, 1]
+Coins {4,3,1}, amount 6
+Greedy (not minimum): [4, 1, 1]
+Dynamic programming:  [3, 3]
