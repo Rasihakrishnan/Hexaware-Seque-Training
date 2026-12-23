@@ -1,52 +1,44 @@
 Question 1: Load orders.csv (orderId, customerId, amount, createdAt). Implement linear search and binary search to retrieve an order by ID, benchmark both on 50,000 records and explain the observed difference.
-
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.Arrays;
-
 import java.io.*;
 import java.util.*;
-
 class Order {
-    int id;
+    int orderId;
     String customerId;
     double amount;
-    String timestamp; // Expected format: YYYY-MM-DD HH:mm:ss
-
-    public Order(int id, String customerId, double amount, String timestamp) {
-        this.id = id;
+    String createdAt; // Expected format: YYYY-MM-DD HH:mm:ss (or ISO-8601 e.g., YYYY-MM-DDTHH:mm:ss)
+    public Order(int orderId, String customerId, double amount, String createdAt) {
+        this.orderId = orderId;
         this.customerId = customerId;
         this.amount = amount;
-        this.timestamp = timestamp;
+        this.createdAt = createdAt;
     }
-
-    @Override
+   @Override
     public String toString() {
-        return String.format("Order{id=%d, cust='%s', amt=%.2f, time='%s'}", id, customerId, amount, timestamp);
+        return String.format("Order{orderId=%d, customerId='%s', amount=%.2f, createdAt='%s'}",
+                orderId, customerId, amount, createdAt);
     }
 }
-
 public class OrderProcessor {
+// Load CSV with headers: orderId,customerId,amount,createdAt
     public static List<Order> loadOrders(String filePath) {
         List<Order> orders = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
-            String line = br.readLine(); 
+            String line = br.readLine(); // Skip header row (orderId,customerId,amount,createdAt)
             while ((line = br.readLine()) != null) {
+                if (line.trim().isEmpty()) continue;
                 String[] values = line.split(",");
-                int id = Integer.parseInt(values[0].trim());
+                int orderId = Integer.parseInt(values[0].trim());
                 String customerId = values[1].trim();
                 double amount = Double.parseDouble(values[2].trim());
-                String timestamp = values[3].trim();
-                orders.add(new Order(id, customerId, amount, timestamp));
+                String createdAt = values[3].trim();
+                orders.add(new Order(orderId, customerId, amount, createdAt));
             }
         } catch (IOException e) {
             e.printStackTrace();
         }
         return orders;
     }
-
-Read orders.csv, skip header, create an Order for each line
+  Read orders.csv, skip header, create an Order for each line
 
 LINEAR SEARCH(orders, id)
   FOR each order
