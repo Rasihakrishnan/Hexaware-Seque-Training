@@ -1,0 +1,1 @@
+See cursor_ms and insert_select_ms in output.txt. INSERT ... SELECT was faster than the cursor on 5000 subscribers. Write your own times after running.

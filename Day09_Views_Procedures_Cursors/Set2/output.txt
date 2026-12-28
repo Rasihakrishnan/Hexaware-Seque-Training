@@ -1,0 +1,214 @@
+########## views.sql ##########
+--------------
+CREATE VIEW vw_policy_due AS SELECT p.pid,c.name,c.phone,p.premium,p.due_date FROM policies p JOIN customers c ON c.cid=p.cid WHERE p.status='ACTIVE' AND p.due_date BETWEEN CURDATE() AND DATE_ADD(CURDATE(),INTERVAL 30 DAY)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT * FROM vw_policy_due
+--------------
+
++-----+-------+------------+----------+------------+
+| pid | name  | phone      | premium  | due_date   |
++-----+-------+------------+----------+------------+
+|   1 | Arun  | 9000000001 | 10000.00 | 2027-01-07 |
+|   2 | Priya | 9000000002 |  8000.00 | 2027-01-17 |
++-----+-------+------------+----------+------------+
+2 rows in set
+
+Bye
+
+########## procedures.sql ##########
+--------------
+CREATE FUNCTION fn_premium_with_no_claim_discount(p_pid INT) RETURNS DECIMAL(10,2) READS SQL DATA
+BEGIN
+  DECLARE v DECIMAL(10,2);
+  SELECT premium INTO v FROM policies WHERE pid=p_pid;
+  IF NOT EXISTS(SELECT 1 FROM claims WHERE pid=p_pid) THEN SET v=v*0.90; END IF;
+  RETURN v;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE PROCEDURE sp_renew_policy(IN p_pid INT, INOUT p_count INT)
+BEGIN
+  DECLARE v_status VARCHAR(10); DECLARE v_old DECIMAL(10,2); DECLARE v_new DECIMAL(10,2);
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+  START TRANSACTION;
+  SELECT status,premium INTO v_status,v_old FROM policies WHERE pid=p_pid FOR UPDATE;
+  IF v_status IS NULL OR v_status<>'ACTIVE' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Policy is not active'; END IF;
+  IF EXISTS(SELECT 1 FROM claims WHERE pid=p_pid AND status='PENDING') THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Claim is pending'; END IF;
+  SET v_new=fn_premium_with_no_claim_discount(p_pid);
+  UPDATE policies SET premium=v_new, due_date=DATE_ADD(due_date,INTERVAL 1 YEAR) WHERE pid=p_pid;
+  INSERT INTO audit_log(pid,action,old_premium,new_premium) VALUES(p_pid,'RENEWED',v_old,v_new);
+  COMMIT;
+  SET p_count=p_count+1;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT pid,premium,fn_premium_with_no_claim_discount(pid) AS renewal_premium FROM policies
+--------------
+
++-----+----------+-----------------+
+| pid | premium  | renewal_premium |
++-----+----------+-----------------+
+|   1 | 10000.00 |         9000.00 |
+|   2 |  8000.00 |         8000.00 |
+|   3 |  5000.00 |         4500.00 |
+|   4 |  6000.00 |         5400.00 |
++-----+----------+-----------------+
+4 rows in set
+
+--------------
+SET @n=0
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL sp_renew_policy(1,@n)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL sp_renew_policy(2,@n)
+--------------
+
+--------------
+SELECT @n AS processed
+--------------
+
++-----------+
+| processed |
++-----------+
+|         1 |
++-----------+
+1 row in set
+
+--------------
+SELECT * FROM audit_log
+--------------
+
++----+------+---------+-------------+-------------+
+| id | pid  | action  | old_premium | new_premium |
++----+------+---------+-------------+-------------+
+|  1 |    1 | RENEWED |    10000.00 |     9000.00 |
++----+------+---------+-------------+-------------+
+1 row in set
+
+Bye
+ERROR 1644 (45000) at line 29: Claim is pending
+
+########## cursor.sql ##########
+--------------
+CREATE PROCEDURE sp_lapse()
+BEGIN
+  DECLARE done INT DEFAULT 0; DECLARE v_pid INT;
+  DECLARE c CURSOR FOR SELECT pid FROM policies WHERE paid='N' AND due_date<CURDATE() AND status='ACTIVE';
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done=1;
+  OPEN c;
+  read_loop: LOOP
+    FETCH c INTO v_pid;
+    IF done=1 THEN LEAVE read_loop; END IF;
+    UPDATE policies SET status='LAPSED' WHERE pid=v_pid;
+    INSERT INTO audit_log(pid,action) VALUES(v_pid,'LAPSED');
+  END LOOP;
+  CLOSE c;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL sp_lapse()
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT * FROM policies
+--------------
+
++-----+------+---------+------------+--------+------+
+| pid | cid  | premium | due_date   | status | paid |
++-----+------+---------+------------+--------+------+
+|   1 |    1 | 9000.00 | 2028-01-07 | ACTIVE | Y    |
+|   2 |    2 | 8000.00 | 2027-01-17 | ACTIVE | Y    |
+|   3 |    1 | 5000.00 | 2026-11-18 | LAPSED | N    |
+|   4 |    2 | 6000.00 | 2026-11-08 | LAPSED | N    |
++-----+------+---------+------------+--------+------+
+4 rows in set
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+INSERT INTO audit_log(pid,action) SELECT pid,'LAPSED' FROM policies WHERE paid='N' AND due_date<CURDATE() AND status='ACTIVE'
+--------------
+
+Query OK, 2 rows affected
+Records: 2  Duplicates: 0  Warnings: 0
+
+--------------
+UPDATE policies SET status='LAPSED' WHERE paid='N' AND due_date<CURDATE() AND status='ACTIVE'
+--------------
+
+Query OK, 2 rows affected
+Rows matched: 2  Changed: 2  Warnings: 0
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT * FROM policies
+--------------
+
++-----+------+---------+------------+--------+------+
+| pid | cid  | premium | due_date   | status | paid |
++-----+------+---------+------------+--------+------+
+|   1 |    1 | 9000.00 | 2028-01-07 | ACTIVE | Y    |
+|   2 |    2 | 8000.00 | 2027-01-17 | ACTIVE | Y    |
+|   3 |    1 | 5000.00 | 2026-11-18 | LAPSED | N    |
+|   4 |    2 | 6000.00 | 2026-11-08 | LAPSED | N    |
++-----+------+---------+------------+--------+------+
+4 rows in set
+
+--------------
+SELECT * FROM audit_log
+--------------
+
++----+------+---------+-------------+-------------+
+| id | pid  | action  | old_premium | new_premium |
++----+------+---------+-------------+-------------+
+|  1 |    1 | RENEWED |    10000.00 |     9000.00 |
+|  4 |    3 | LAPSED  |        NULL |        NULL |
+|  5 |    4 | LAPSED  |        NULL |        NULL |
++----+------+---------+-------------+-------------+
+3 rows in set
+
+Bye

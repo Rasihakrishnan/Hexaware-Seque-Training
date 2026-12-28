@@ -1,0 +1,7 @@
+Cursor: reads one row at a time, more code, slower for many rows.
+Set-based: one statement, short and usually faster. Use a cursor only when each row needs separate steps.
+
+Function vs Procedure
+Returns: one value          | OUT parameters or result sets
+Used in: SELECT             | CALL
+Transaction: not allowed    | allowed

@@ -1,0 +1,179 @@
+########## views.sql ##########
+--------------
+CREATE VIEW vw_order_summary AS SELECT o.oid,o.customer,o.status,p.name,l.qty,l.price FROM orders o JOIN order_lines l ON l.oid=o.oid JOIN products p ON p.pid=l.pid
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE VIEW vw_low_stock AS SELECT pid,name,stock FROM products WHERE stock<10 WITH CHECK OPTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT * FROM vw_low_stock
+--------------
+
++-----+------+-------+
+| pid | name | stock |
++-----+------+-------+
+|   2 | Bag  |     4 |
++-----+------+-------+
+1 row in set
+
+--------------
+UPDATE vw_low_stock SET stock=6 WHERE pid=2
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+UPDATE vw_low_stock SET stock=50 WHERE pid=2
+--------------
+
+Bye
+ERROR 1369 (HY000) at line 6: CHECK OPTION failed 'shop9.vw_low_stock'
+
+########## procedures.sql ##########
+--------------
+CREATE PROCEDURE sp_place_order(IN p_cust VARCHAR(20), IN p_pid INT, IN p_qty INT, OUT p_oid INT)
+BEGIN
+  DECLARE v_stock INT; DECLARE v_price INT;
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+  START TRANSACTION;
+  SELECT stock,price INTO v_stock,v_price FROM products WHERE pid=p_pid FOR UPDATE;
+  IF p_qty<=0 OR v_stock IS NULL OR v_stock<p_qty THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Invalid quantity or not enough stock';
+  END IF;
+  INSERT INTO orders(customer,order_date,status) VALUES(p_cust,CURDATE(),'PENDING');
+  SET p_oid=LAST_INSERT_ID();
+  INSERT INTO order_lines VALUES(p_oid,p_pid,p_qty,v_price);
+  UPDATE products SET stock=stock-p_qty WHERE pid=p_pid;
+  COMMIT;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE FUNCTION fn_order_total_with_tax(p_oid INT) RETURNS DECIMAL(10,2) READS SQL DATA
+BEGIN
+  RETURN (SELECT IFNULL(SUM(qty*price),0)*1.18 FROM order_lines WHERE oid=p_oid);
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL sp_place_order('Arun',1,5,@o)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT @o AS order_no
+--------------
+
++----------+
+| order_no |
++----------+
+|        3 |
++----------+
+1 row in set
+
+--------------
+CALL sp_place_order('Priya',2,100,@o)
+--------------
+
+--------------
+SELECT oid,customer,fn_order_total_with_tax(oid) AS total_with_tax FROM orders
+--------------
+
++-----+----------+----------------+
+| oid | customer | total_with_tax |
++-----+----------+----------------+
+|   1 | Old1     |           0.00 |
+|   2 | Old2     |           0.00 |
+|   3 | Arun     |          59.00 |
++-----+----------+----------------+
+3 rows in set
+
+--------------
+SELECT * FROM vw_order_summary
+--------------
+
++-----+----------+---------+------+------+-------+
+| oid | customer | status  | name | qty  | price |
++-----+----------+---------+------+------+-------+
+|   3 | Arun     | PENDING | Pen  |    5 |    10 |
++-----+----------+---------+------+------+-------+
+1 row in set
+
+Bye
+ERROR 1644 (45000) at line 25: Invalid quantity or not enough stock
+
+########## cursor.sql ##########
+--------------
+CREATE PROCEDURE sp_followup()
+BEGIN
+  DECLARE done INT DEFAULT 0; DECLARE v_oid INT;
+  DECLARE c CURSOR FOR SELECT oid FROM orders WHERE status='PENDING' AND DATEDIFF(CURDATE(),order_date)>3;
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done=1;
+  OPEN c;
+  read_loop: LOOP
+    FETCH c INTO v_oid;
+    IF done=1 THEN LEAVE read_loop; END IF;
+    INSERT INTO followups(oid,note) VALUES(v_oid,'Pending more than 3 days');
+  END LOOP;
+  CLOSE c;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL sp_followup()
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT * FROM followups
+--------------
+
++----+------+--------------------------+
+| id | oid  | note                     |
++----+------+--------------------------+
+|  1 |    1 | Pending more than 3 days |
+|  2 |    2 | Pending more than 3 days |
++----+------+--------------------------+
+2 rows in set
+
+--------------
+DELETE FROM followups
+--------------
+
+Query OK, 2 rows affected
+
+--------------
+INSERT INTO followups(oid,note) SELECT oid,'Pending more than 3 days' FROM orders WHERE status='PENDING' AND DATEDIFF(CURDATE(),order_date)>3
+--------------
+
+Query OK, 2 rows affected
+Records: 2  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT * FROM followups
+--------------
+
++----+------+--------------------------+
+| id | oid  | note                     |
++----+------+--------------------------+
+|  3 |    1 | Pending more than 3 days |
+|  4 |    2 | Pending more than 3 days |
++----+------+--------------------------+
+2 rows in set
+
+Bye

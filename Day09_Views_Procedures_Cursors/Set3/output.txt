@@ -1,0 +1,203 @@
+########## views.sql ##########
+--------------
+CREATE VIEW vw_prepaid_subscribers AS SELECT sid,name,balance,valid_till FROM subscribers WHERE type='PREPAID'
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE VIEW vw_recharge_summary AS SELECT sid,COUNT(*) AS recharges,SUM(amount) AS total FROM recharges GROUP BY sid
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT * FROM vw_prepaid_subscribers LIMIT 5
+--------------
+
++-----+-------+---------+------------+
+| sid | name  | balance | valid_till |
++-----+-------+---------+------------+
+|   1 | User1 |       1 | 2026-12-29 |
+|   2 | User2 |       2 | 2026-12-30 |
+|   3 | User3 |       3 | 2026-12-31 |
+|   4 | User4 |       4 | 2027-01-01 |
+|   5 | User5 |       5 | 2027-01-02 |
++-----+-------+---------+------------+
+5 rows in set
+
+Bye
+
+########## procedures.sql ##########
+--------------
+CREATE PROCEDURE sp_recharge(IN p_sid INT, IN p_plan INT, IN p_amt INT, OUT p_balance INT)
+BEGIN
+  DECLARE v_amt INT; DECLARE v_units INT; DECLARE v_days INT;
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+  START TRANSACTION;
+  SELECT amount,units,days INTO v_amt,v_units,v_days FROM plans WHERE plan_id=p_plan;
+  IF v_amt IS NULL OR v_amt<>p_amt THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Wrong plan or amount'; END IF;
+  UPDATE subscribers SET balance=balance+v_units, valid_till=DATE_ADD(GREATEST(valid_till,CURDATE()),INTERVAL v_days DAY) WHERE sid=p_sid AND type='PREPAID';
+  IF ROW_COUNT()=0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Prepaid subscriber not found'; END IF;
+  INSERT INTO recharges(sid,plan_id,amount,on_date) VALUES(p_sid,p_plan,p_amt,CURDATE());
+  SELECT balance INTO p_balance FROM subscribers WHERE sid=p_sid;
+  COMMIT;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE FUNCTION fn_validity_days_left(p_sid INT) RETURNS INT READS SQL DATA
+BEGIN
+  RETURN (SELECT GREATEST(DATEDIFF(valid_till,CURDATE()),0) FROM subscribers WHERE sid=p_sid);
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL sp_recharge(1,1,199,@b)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT @b AS new_balance
+--------------
+
++-------------+
+| new_balance |
++-------------+
+|         101 |
++-------------+
+1 row in set
+
+--------------
+CALL sp_recharge(1,1,50,@b)
+--------------
+
+--------------
+SELECT sid,name,fn_validity_days_left(sid) AS days_left FROM vw_prepaid_subscribers LIMIT 5
+--------------
+
++-----+-------+-----------+
+| sid | name  | days_left |
++-----+-------+-----------+
+|   1 | User1 |        29 |
+|   2 | User2 |         2 |
+|   3 | User3 |         3 |
+|   4 | User4 |         4 |
+|   5 | User5 |         5 |
++-----+-------+-----------+
+5 rows in set
+
+--------------
+SELECT * FROM vw_recharge_summary
+--------------
+
++------+-----------+-------+
+| sid  | recharges | total |
++------+-----------+-------+
+|    1 |         1 |   199 |
++------+-----------+-------+
+1 row in set
+
+Bye
+ERROR 1644 (45000) at line 23: Wrong plan or amount
+
+########## cursor.sql ##########
+--------------
+CREATE PROCEDURE sp_notify()
+BEGIN
+  DECLARE done INT DEFAULT 0; DECLARE v_id INT;
+  DECLARE c CURSOR FOR SELECT sid FROM subscribers WHERE type='PREPAID' AND balance<50;
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done=1;
+  OPEN c;
+  read_loop: LOOP
+    FETCH c INTO v_id;
+    IF done=1 THEN LEAVE read_loop; END IF;
+    INSERT INTO notifications(sid,msg) VALUES(v_id,'Low balance');
+  END LOOP;
+  CLOSE c;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SET @t=NOW(6)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL sp_notify()
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT TIMESTAMPDIFF(MICROSECOND,@t,NOW(6))/1000 AS cursor_ms
+--------------
+
++-----------+
+| cursor_ms |
++-----------+
+|  191.5420 |
++-----------+
+1 row in set
+
+--------------
+SELECT COUNT(*) FROM notifications
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|     1124 |
++----------+
+1 row in set
+
+--------------
+TRUNCATE notifications
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SET @t=NOW(6)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+INSERT INTO notifications(sid,msg) SELECT sid,'Low balance' FROM subscribers WHERE type='PREPAID' AND balance<50
+--------------
+
+Query OK, 1124 rows affected
+Records: 1124  Duplicates: 0  Warnings: 0
+
+--------------
+SELECT TIMESTAMPDIFF(MICROSECOND,@t,NOW(6))/1000 AS insert_select_ms
+--------------
+
++------------------+
+| insert_select_ms |
++------------------+
+|           9.7240 |
++------------------+
+1 row in set
+
+--------------
+SELECT COUNT(*) FROM notifications
+--------------
+
++----------+
+| COUNT(*) |
++----------+
+|     1124 |
++----------+
+1 row in set
+
+Bye

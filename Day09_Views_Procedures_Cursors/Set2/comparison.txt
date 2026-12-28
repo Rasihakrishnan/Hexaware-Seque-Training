@@ -1,0 +1,2 @@
+Cursor version: loops over lapsed policies one by one. Easy to follow but slower for many rows.
+Set-based version: one INSERT and one UPDATE inside a transaction. Shorter and usually faster.
