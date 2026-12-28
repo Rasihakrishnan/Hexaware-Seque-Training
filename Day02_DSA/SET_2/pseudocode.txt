@@ -1,0 +1,30 @@
+Day 2 Set 2 - Insurance Claims
+
+QUESTION 1
+BST: smaller id goes left, larger goes right
+SEARCH: compare and move left or right
+INORDER (left,node,right) gives sorted ids; also preorder and postorder
+
+QUESTION 2
+seen = empty hash set
+key = lowercase policy number without spaces + incident date
+IF key in seen THEN duplicate ELSE add
+Same bucket keys are chained and compared
+
+QUESTION 3
+BFS from start, remember parents, trace back for shortest path
+DFS: mark visiting; IF next stage is visiting THEN loop; mark done
+
+QUESTION 4
+left = 0, best = 0
+FOR right = 0 TO n-1
+  IF claims[right] <= 100 THEN left = right + 1
+  best = max(best, right - left + 1)
+
+QUESTION 5
+i = 0, j = 0
+WHILE both lists have items: add smaller, move its pointer
+add the rest
+
+TEST CASES: empty tree search -> not found; "POL 12" and "pol12" same date -> duplicate; 90,120,130,80,110 -> 2; merge [] and [3] -> [3]
+COMPLEXITY: BST O(log n) average, hashing O(n), BFS/DFS O(V+E), window O(n), merge O(n+m)
