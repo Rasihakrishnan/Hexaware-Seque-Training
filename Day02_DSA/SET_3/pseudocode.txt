@@ -1,0 +1,30 @@
+Day 2 Set 3 - Logistics
+
+QUESTION 1
+BST insert and search for hub codes
+HEIGHT(node): empty -> 0, else 1 + max(left, right)
+Sorted input makes a chain, so search becomes O(n)
+
+QUESTION 2
+parcels = hash map, scans = hash set
+parcels[trackingNo] = details
+IF trackingNo+hub in scans THEN scanned twice ELSE add
+
+QUESTION 3
+add each route to both hubs' lists
+BFS from start, trace parents for fewest hops
+DFS from depot, marking visited hubs
+
+QUESTION 4
+sum = first 4 hours
+FOR i = 4 TO n-1: sum = sum + a[i] - a[i-4]; keep the best
+average = best / 4
+
+QUESTION 5
+split route into hub codes, lowercase
+left = 0, right = last
+WHILE left < right: IF different RETURN false; left+1, right-1
+RETURN true
+
+ADJACENCY LIST: H1:H2,H3  H2:H1,H4  H3:H1,H5,H6  H4:H2,H5  H5:H3,H4,H7  H6:H3,H7  H7:H5,H6,H8  H8:H7,H9  H9:H8,H10  H10:H9
+EXPECTED: H1 to H7 = H1,H3,H5,H7; DFS reaches all 10 hubs
