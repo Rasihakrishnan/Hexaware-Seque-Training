@@ -1,0 +1,179 @@
+########## triggers.sql ##########
+--------------
+CREATE TRIGGER t_ai AFTER INSERT ON account_transaction FOR EACH ROW
+BEGIN INSERT INTO audit(action,txn_id,new_amount,at_time) VALUES('INSERT',NEW.txn_id,NEW.amount,NOW()); END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TRIGGER t_au AFTER UPDATE ON account_transaction FOR EACH ROW
+BEGIN INSERT INTO audit(action,txn_id,old_amount,new_amount,at_time) VALUES('UPDATE',NEW.txn_id,OLD.amount,NEW.amount,NOW()); END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TRIGGER t_ad AFTER DELETE ON account_transaction FOR EACH ROW
+BEGIN INSERT INTO audit(action,txn_id,old_amount,at_time) VALUES('DELETE',OLD.txn_id,OLD.amount,NOW()); END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TRIGGER t_bal BEFORE UPDATE ON accounts FOR EACH ROW
+BEGIN IF NEW.type='SAVINGS' AND NEW.balance<0 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Savings balance cannot be negative'; END IF; END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TRIGGER t_last AFTER INSERT ON account_transaction FOR EACH ROW
+BEGIN UPDATE accounts SET last_txn_date=NEW.txn_date WHERE acc_id=NEW.acc_id; END
+--------------
+
+Query OK, 0 rows affected
+
+Bye
+
+########## test_evidence.sql ##########
+--------------
+INSERT INTO account_transaction VALUES(1,1,500,CURDATE())
+--------------
+
+Query OK, 1 row affected
+
+--------------
+UPDATE account_transaction SET amount=600 WHERE txn_id=1
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+DELETE FROM account_transaction WHERE txn_id=1
+--------------
+
+Query OK, 1 row affected
+
+--------------
+SELECT * FROM audit
+--------------
+
++----+--------+--------+------------+------------+---------------------+
+| id | action | txn_id | old_amount | new_amount | at_time             |
++----+--------+--------+------------+------------+---------------------+
+|  1 | INSERT |      1 |       NULL |        500 | 2026-12-28 02:14:42 |
+|  2 | UPDATE |      1 |        500 |        600 | 2026-12-28 02:14:42 |
+|  3 | DELETE |      1 |        600 |       NULL | 2026-12-28 02:14:42 |
++----+--------+--------+------------+------------+---------------------+
+3 rows in set
+
+--------------
+SELECT * FROM accounts
+--------------
+
++--------+---------+---------+---------------+
+| acc_id | type    | balance | last_txn_date |
++--------+---------+---------+---------------+
+|      1 | SAVINGS |    1000 | 2026-12-28    |
+|      2 | SAVINGS |    1000 | NULL          |
+|      3 | SAVINGS |     100 | NULL          |
+|      4 | SAVINGS |    1000 | NULL          |
+|      5 | SAVINGS |    1000 | NULL          |
++--------+---------+---------+---------------+
+5 rows in set
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+UPDATE accounts SET balance=balance-500
+--------------
+
+--------------
+SELECT acc_id,balance FROM accounts
+--------------
+
++--------+---------+
+| acc_id | balance |
++--------+---------+
+|      1 |    1000 |
+|      2 |    1000 |
+|      3 |     100 |
+|      4 |    1000 |
+|      5 |    1000 |
++--------+---------+
+5 rows in set
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+UPDATE accounts SET balance=balance-500 WHERE acc_id=1
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+UPDATE accounts SET balance=balance-500 WHERE acc_id=2
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+UPDATE accounts SET balance=balance-500 WHERE acc_id=3
+--------------
+
+--------------
+UPDATE accounts SET balance=balance-500 WHERE acc_id=4
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+UPDATE accounts SET balance=balance-500 WHERE acc_id=5
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+SELECT acc_id,balance FROM accounts
+--------------
+
++--------+---------+
+| acc_id | balance |
++--------+---------+
+|      1 |     500 |
+|      2 |     500 |
+|      3 |     100 |
+|      4 |     500 |
+|      5 |     500 |
++--------+---------+
+5 rows in set
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected
+
+Bye
+ERROR 1644 (45000) at line 5: Savings balance cannot be negative
+ERROR 1644 (45000) at line 10: Savings balance cannot be negative

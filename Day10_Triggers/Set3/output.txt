@@ -1,0 +1,116 @@
+########## triggers.sql ##########
+--------------
+CREATE TRIGGER t_bi BEFORE INSERT ON admissions FOR EACH ROW
+BEGIN
+  DECLARE c INT; DECLARE o INT;
+  SELECT capacity,occupied INTO c,o FROM wards WHERE ward_id=NEW.ward_id FOR UPDATE;
+  IF o>=c THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Ward is full'; END IF;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TRIGGER t_bu BEFORE UPDATE ON admissions FOR EACH ROW
+BEGIN
+  IF NEW.ward_id<>OLD.ward_id AND (SELECT occupied>=capacity FROM wards WHERE ward_id=NEW.ward_id) THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Ward is full'; END IF;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TRIGGER t_ai AFTER INSERT ON admissions FOR EACH ROW
+BEGIN
+  UPDATE wards SET occupied=occupied+1 WHERE ward_id=NEW.ward_id;
+  INSERT INTO admission_audit(action,adm_id,new_patient,at_time) VALUES('INSERT',NEW.adm_id,NEW.patient,NOW());
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TRIGGER t_au AFTER UPDATE ON admissions FOR EACH ROW
+BEGIN
+  UPDATE wards SET occupied=occupied-1 WHERE ward_id=OLD.ward_id;
+  UPDATE wards SET occupied=occupied+1 WHERE ward_id=NEW.ward_id;
+  INSERT INTO admission_audit(action,adm_id,old_patient,new_patient,at_time) VALUES('UPDATE',NEW.adm_id,OLD.patient,NEW.patient,NOW());
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CREATE TRIGGER t_ad AFTER DELETE ON admissions FOR EACH ROW
+BEGIN
+  UPDATE wards SET occupied=occupied-1 WHERE ward_id=OLD.ward_id;
+  INSERT INTO admission_audit(action,adm_id,old_patient,at_time) VALUES('DELETE',OLD.adm_id,OLD.patient,NOW());
+END
+--------------
+
+Query OK, 0 rows affected
+
+Bye
+
+########## test_evidence.sql ##########
+--------------
+INSERT INTO admissions VALUES(1,1,'Arun')
+--------------
+
+Query OK, 1 row affected
+
+--------------
+INSERT INTO admissions VALUES(2,1,'Priya'),(3,1,'Ravi')
+--------------
+
+--------------
+SELECT * FROM admissions
+--------------
+
++--------+---------+---------+
+| adm_id | ward_id | patient |
++--------+---------+---------+
+|      1 |       1 | Arun    |
++--------+---------+---------+
+1 row in set
+
+--------------
+SELECT * FROM wards
+--------------
+
++---------+----------+----------+
+| ward_id | capacity | occupied |
++---------+----------+----------+
+|       1 |        2 |        1 |
+|       2 |        5 |        0 |
++---------+----------+----------+
+2 rows in set
+
+--------------
+UPDATE admissions SET patient='Arun K' WHERE adm_id=1
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+DELETE FROM admissions WHERE adm_id=1
+--------------
+
+Query OK, 1 row affected
+
+--------------
+SELECT * FROM admission_audit
+--------------
+
++----+--------+--------+-------------+-------------+---------------------+
+| id | action | adm_id | old_patient | new_patient | at_time             |
++----+--------+--------+-------------+-------------+---------------------+
+|  1 | INSERT |      1 | NULL        | Arun        | 2026-12-28 02:14:42 |
+|  3 | UPDATE |      1 | Arun        | Arun K      | 2026-12-28 02:14:42 |
+|  4 | DELETE |      1 | Arun K      | NULL        | 2026-12-28 02:14:42 |
++----+--------+--------+-------------+-------------+---------------------+
+3 rows in set
+
+Bye
+ERROR 1644 (45000) at line 3: Ward is full

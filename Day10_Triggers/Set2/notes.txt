@@ -1,0 +1,4 @@
+One multi-row UPDATE: the error undoes the whole statement, so no account changes.
+Separate statements in one transaction: the other four stay changed until COMMIT or ROLLBACK. We roll back to keep the batch all or nothing.
+MySQL has no INSTEAD OF trigger. A BEFORE trigger can reject or change the new row, and a CHECK constraint can block bad values.
+Limits: only row-level triggers, no COMMIT inside, and cascaded foreign key actions do not fire triggers.

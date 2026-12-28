@@ -1,0 +1,5 @@
+DROP DATABASE IF EXISTS bank10; CREATE DATABASE bank10; USE bank10;
+CREATE TABLE accounts(acc_id INT PRIMARY KEY, type VARCHAR(10), balance INT, last_txn_date DATE);
+CREATE TABLE account_transaction(txn_id INT PRIMARY KEY, acc_id INT, amount INT, txn_date DATE);
+CREATE TABLE audit(id INT AUTO_INCREMENT PRIMARY KEY, action VARCHAR(10), txn_id INT, old_amount INT, new_amount INT, at_time DATETIME);
+INSERT INTO accounts VALUES(1,'SAVINGS',1000,NULL),(2,'SAVINGS',1000,NULL),(3,'SAVINGS',100,NULL),(4,'SAVINGS',1000,NULL),(5,'SAVINGS',1000,NULL);

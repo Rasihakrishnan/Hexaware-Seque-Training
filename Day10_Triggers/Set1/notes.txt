@@ -1,0 +1,4 @@
+MySQL triggers are row-level: updating 3 rows runs the trigger 3 times.
+Risks: 1) hidden logic that a developer may not notice 2) one trigger can cause other changes (cascading).
+Application code is better for sending an email after a price change.
+The audit is not fully tamper-proof by itself; users should not be given rights to edit price_audit.

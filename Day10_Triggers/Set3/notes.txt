@@ -1,0 +1,3 @@
+Multi-row insert: one row is over capacity, so InnoDB undoes the whole statement. Priya is also not added.
+CHECK is better for a rule inside one row, for example occupied<=capacity. A stored procedure is better when the rule has many steps and should be easy to read and debug.
+JDBC test: connect to a test database, fill the ward, insert one more patient with PreparedStatement, expect SQLException with SQLState 45000 and message "Ward is full", then check the row count did not change.
