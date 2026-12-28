@@ -1,0 +1,11 @@
+DROP DATABASE IF EXISTS loan_db; CREATE DATABASE loan_db; USE loan_db;
+CREATE TABLE branches(branch_id INT PRIMARY KEY, branch_name VARCHAR(20));
+CREATE TABLE customers(cust_id INT PRIMARY KEY, cust_name VARCHAR(20));
+CREATE TABLE loans(loan_id INT PRIMARY KEY, cust_id INT, branch_id INT, amount INT);
+CREATE TABLE repayments(rep_id INT AUTO_INCREMENT PRIMARY KEY, loan_id INT, due_date DATE, paid_date DATE, amount INT);
+CREATE TABLE guarantors(loan_id INT, cust_id INT);
+INSERT INTO branches VALUES(1,'RS Puram'),(2,'Peelamedu'),(3,'Saibaba Colony');
+INSERT INTO customers VALUES(1,'Arun'),(2,'Priya'),(3,'Ravi'),(4,'Meena'),(5,'John');
+INSERT INTO loans VALUES(1,1,1,500000),(2,1,2,100000),(3,2,1,200000),(4,3,2,800000),(5,4,1,150000);
+INSERT INTO repayments(loan_id,due_date,paid_date,amount) VALUES(1,'2026-11-05','2026-11-05',10000),(1,'2026-12-05','2026-12-04',10000),(3,'2026-08-05',NULL,5000),(3,'2026-09-05',NULL,5000),(3,'2026-10-05',NULL,5000),(3,'2026-11-05',NULL,5000),(4,'2026-09-05','2026-09-06',20000),(5,'2026-12-05','2026-12-05',4000);
+INSERT INTO guarantors VALUES(1,2),(3,5),(4,1);

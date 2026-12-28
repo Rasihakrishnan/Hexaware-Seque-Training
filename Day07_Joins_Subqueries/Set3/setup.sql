@@ -1,0 +1,15 @@
+DROP DATABASE IF EXISTS returns_db; CREATE DATABASE returns_db; USE returns_db;
+CREATE TABLE stores(store_id INT PRIMARY KEY, store_name VARCHAR(20), region VARCHAR(10));
+CREATE TABLE products(prod_id INT PRIMARY KEY, prod_name VARCHAR(20));
+CREATE TABLE customers(cust_id INT PRIMARY KEY, cust_name VARCHAR(20));
+CREATE TABLE employees(emp_id INT PRIMARY KEY, emp_name VARCHAR(20), store_id INT, manager_id INT);
+CREATE TABLE sales(sale_id INT PRIMARY KEY, store_id INT, prod_id INT, cust_id INT, qty INT);
+CREATE TABLE returns_t(return_id INT PRIMARY KEY, sale_id INT NULL, qty INT, reason VARCHAR(20));
+CREATE TABLE refunds(refund_id INT PRIMARY KEY, return_id INT, amount INT);
+INSERT INTO stores VALUES(1,'Gandhipuram','South'),(2,'Anna Nagar','South'),(3,'Indiranagar','West');
+INSERT INTO products VALUES(1,'Shoes'),(2,'Shirt'),(3,'Watch'),(4,'Bag');
+INSERT INTO customers VALUES(1,'Arun'),(2,'Priya'),(3,'Ravi');
+INSERT INTO employees VALUES(1,'Suresh',1,NULL),(2,'Latha',1,1),(3,'Kumar',2,1);
+INSERT INTO sales VALUES(1,1,1,1,5),(2,1,2,2,20),(3,2,3,3,2),(4,2,1,1,4),(5,3,2,2,10);
+INSERT INTO returns_t VALUES(1,1,1,'Size'),(2,2,1,'Colour'),(3,3,1,'Damaged'),(4,NULL,1,'No receipt');
+INSERT INTO refunds VALUES(1,1,1500),(2,3,4000);

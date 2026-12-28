@@ -1,0 +1,11 @@
+Task 5: why I chose each one
+Q1 INNER - only loans that have repayments; HAVING filters the count
+Q2 INNER - only customers who have loans
+Q3 SELF - loans is used twice: the guaranteed loan and the guarantor's own loan
+Q4, Q6, Q8 LEFT - to find missing matches
+Q5, Q10 INNER - only matching names are needed
+Q7 RIGHT - keep every branch
+Q9 LEFT - keep loans with no payment
+T2a correlated - the average changes for each branch
+T2b, T4 uncorrelated - the average is worked out without the outer row
+T3 EXISTS / NOT EXISTS - only need to know if a row is there

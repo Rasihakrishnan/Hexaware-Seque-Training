@@ -1,0 +1,122 @@
+-- Q1 products with return rate above 10 percent
++-----------+------+
+| prod_name | rate |
++-----------+------+
+| Shoes     | 11.1 |
+| Watch     | 50.0 |
++-----------+------+
+
+-- Q2 customers with returns but no refund
++-----------+
+| cust_name |
++-----------+
+| Priya     |
++-----------+
+
+-- Q3 stores by refund value, highest first
++-------------+--------+
+| store_name  | refund |
++-------------+--------+
+| Anna Nagar  |   4000 |
+| Gandhipuram |   1500 |
+| Indiranagar |      0 |
++-------------+--------+
+
+-- Q4 employees and managers
++----------+------------+
+| emp_name | manager    |
++----------+------------+
+| Suresh   | No manager |
+| Latha    | Suresh     |
+| Kumar    | Suresh     |
++----------+------------+
+
+-- Q5 products never sold
++-----------+
+| prod_name |
++-----------+
+| Bag       |
++-----------+
+
+-- Q6 returns with product name
++-----------+-----------+---------+
+| return_id | prod_name | reason  |
++-----------+-----------+---------+
+|         1 | Shoes     | Size    |
+|         2 | Shirt     | Colour  |
+|         3 | Watch     | Damaged |
++-----------+-----------+---------+
+
+-- Q7 returns without a sale
++-----------+------------+
+| return_id | reason     |
++-----------+------------+
+|         4 | No receipt |
++-----------+------------+
+
+-- Q8 number of sales per store, all stores
++-------------+-------------+
+| store_name  | sales_count |
++-------------+-------------+
+| Gandhipuram |           2 |
+| Anna Nagar  |           2 |
+| Indiranagar |           1 |
++-------------+-------------+
+
+-- Q9 stores in the same region
++-------------+-------------+
+| store_name  | same_region |
++-------------+-------------+
+| Gandhipuram | Anna Nagar  |
++-------------+-------------+
+
+-- Q10 total refund per reason
++---------+-------+
+| reason  | total |
++---------+-------+
+| Size    |  1500 |
+| Damaged |  4000 |
++---------+-------+
+
+-- T2a NOT IN problem: gives no rows because of NULL
+Empty set
+
+-- T2b fixed with NOT EXISTS
++---------+
+| sale_id |
++---------+
+|       4 |
+|       5 |
++---------+
+
+-- T3a ANY: store refund higher than at least one other store in region
++------------+--------+
+| store_name | refund |
++------------+--------+
+| Anna Nagar |   4000 |
++------------+--------+
+
+-- T3b ALL: higher than every other store in region (a store alone in its region also passes)
++-------------+--------+
+| store_name  | refund |
++-------------+--------+
+| Anna Nagar  |   4000 |
+| Indiranagar |      0 |
++-------------+--------+
+
+-- T4a nested: customers who bought a returned product
++-----------+
+| cust_name |
++-----------+
+| Arun      |
+| Priya     |
+| Ravi      |
++-----------+
+
+-- T4b nested: refunds above average
++-----------+--------+
+| refund_id | amount |
++-----------+--------+
+|         2 |   4000 |
++-----------+--------+
+

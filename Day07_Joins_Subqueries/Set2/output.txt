@@ -1,0 +1,115 @@
+-- Q1 loans overdue by more than 3 instalments
++---------+-----------+---------+
+| loan_id | cust_name | overdue |
++---------+-----------+---------+
+|       3 | Priya     |       4 |
++---------+-----------+---------+
+
+-- Q2 customers with loans in more than one branch
++-----------+----------+
+| cust_name | branches |
++-----------+----------+
+| Arun      |        2 |
++-----------+----------+
+
+-- Q3 guarantors who are also borrowers (loans joined with itself through guarantors)
++-----------+
+| cust_name |
++-----------+
+| Arun      |
+| Priya     |
++-----------+
+
+-- Q4 branches with no loans
++----------------+
+| branch_name    |
++----------------+
+| Saibaba Colony |
++----------------+
+
+-- Q5 loan list
++---------+-----------+-------------+--------+
+| loan_id | cust_name | branch_name | amount |
++---------+-----------+-------------+--------+
+|       1 | Arun      | RS Puram    | 500000 |
+|       2 | Arun      | Peelamedu   | 100000 |
+|       3 | Priya     | RS Puram    | 200000 |
+|       4 | Ravi      | Peelamedu   | 800000 |
+|       5 | Meena     | RS Puram    | 150000 |
++---------+-----------+-------------+--------+
+
+-- Q6 customers with no loan
++-----------+
+| cust_name |
++-----------+
+| John      |
++-----------+
+
+-- Q7 total loan per branch, all branches
++----------------+--------+
+| branch_name    | total  |
++----------------+--------+
+| RS Puram       | 850000 |
+| Peelamedu      | 900000 |
+| Saibaba Colony |      0 |
++----------------+--------+
+
+-- Q8 loans with no guarantor
++---------+
+| loan_id |
++---------+
+|       2 |
+|       5 |
++---------+
+
+-- Q9 amount paid per loan
++---------+-------+
+| loan_id | paid  |
++---------+-------+
+|       1 | 20000 |
+|       2 |     0 |
+|       3 |     0 |
+|       4 | 20000 |
+|       5 |  4000 |
++---------+-------+
+
+-- Q10 borrower and guarantor names
++----------+-----------+
+| borrower | guarantor |
++----------+-----------+
+| Arun     | Priya     |
+| Priya    | John      |
+| Ravi     | Arun      |
++----------+-----------+
+
+-- T2a correlated: exposure above branch average per customer
++---------+-----------+----------+
+| cust_id | branch_id | exposure |
++---------+-----------+----------+
+|       1 |         1 |   500000 |
+|       3 |         2 |   800000 |
++---------+-----------+----------+
+
+-- T2b uncorrelated: exposure above overall customer average
++---------+----------+
+| cust_id | exposure |
++---------+----------+
+|       1 |   600000 |
+|       3 |   800000 |
++---------+----------+
+
+-- T3 loan but no repayment in last 60 days
++-----------+
+| cust_name |
++-----------+
+| Priya     |
+| Ravi      |
++-----------+
+
+-- T4 branches whose highest loan beats the average of branch maximums
++-----------+---------+
+| branch_id | highest |
++-----------+---------+
+|         2 |  800000 |
++-----------+---------+
+

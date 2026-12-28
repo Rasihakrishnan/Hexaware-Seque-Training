@@ -1,0 +1,13 @@
+Task 2: NOT IN returns nothing because one sale_id is NULL, and comparing with NULL is unknown. NOT EXISTS works.
+
+Task 5: if data becomes 100 times bigger
+Q1 index sales(prod_id) and returns_t(sale_id); total the returns first
+Q2 index refunds(return_id); NOT EXISTS can be used
+Q3 keep a daily summary table per store
+Q4 index employees(manager_id)
+Q5 NOT EXISTS with index on sales(prod_id)
+Q6 filter by date and show pages of results
+Q7 index returns_t(sale_id)
+Q8 count from a summary table
+Q9 index stores(region); number of pairs grows quickly
+Q10 index refunds(return_id) and summarise by month

@@ -1,0 +1,152 @@
+-- Q1 shipments delayed more than 2 days, with carrier
++---------+--------------+-----------+
+| ship_id | carrier_name | days_late |
++---------+--------------+-----------+
+|     102 | DTDC         |         5 |
+|     104 | DTDC         |         4 |
++---------+--------------+-----------+
+
+-- Q2 hubs with no outbound shipments
++----------+
+| hub_name |
++----------+
+| Madurai  |
++----------+
+
+-- Q3 employees with supervisors
++----------+---------------+
+| emp_name | supervisor    |
++----------+---------------+
+| Suresh   | No supervisor |
+| Latha    | Suresh        |
+| Kumar    | Suresh        |
++----------+---------------+
+
+-- Q4 shipments with customer and carrier names
++---------+-----------+--------------+
+| ship_id | cust_name | carrier_name |
++---------+-----------+--------------+
+|     101 | Arun      | BlueDart     |
+|     102 | Arun      | DTDC         |
+|     103 | Arun      | BlueDart     |
+|     104 | Priya     | DTDC         |
+|     105 | Ravi      | BlueDart     |
+|     106 | Priya     | DTDC         |
++---------+-----------+--------------+
+
+-- Q5 customers with no shipments
++-----------+
+| cust_name |
++-----------+
+| Meena     |
++-----------+
+
+-- Q6 all carriers with shipment count
++--------------+-------+
+| carrier_name | total |
++--------------+-------+
+| BlueDart     |     3 |
+| DTDC         |     3 |
+| NewCarrier   |     0 |
++--------------+-------+
+
+-- Q7 route names
++---------+------------+------------+
+| ship_id | from_hub   | to_hub     |
++---------+------------+------------+
+|     101 | Coimbatore | Coimbatore |
+|     102 | Coimbatore | Chennai    |
+|     103 | Chennai    | Madurai    |
+|     104 | Coimbatore | Chennai    |
+|     105 | Chennai    | Coimbatore |
+|     106 | Chennai    | Madurai    |
++---------+------------+------------+
+
+-- Q8 shipments without any event
++---------+
+| ship_id |
++---------+
+|     103 |
+|     105 |
++---------+
+
+-- Q9 total cost per origin hub
++------------+------------+
+| hub_name   | total_cost |
++------------+------------+
+| Coimbatore |       1000 |
+| Chennai    |       1050 |
++------------+------------+
+
+-- Q10 pairs of employees in the same hub
++----------+-----------+
+| emp_name | colleague |
++----------+-----------+
+| Suresh   | Latha     |
++----------+-----------+
+
+-- T2a customers who shipped to every hub (EXISTS)
++-----------+
+| cust_name |
++-----------+
+| Arun      |
++-----------+
+
+-- T2b carriers with average delay above overall average
++------------+-----------+
+| carrier_id | avg_delay |
++------------+-----------+
+|          2 |    4.5000 |
++------------+-----------+
+
+-- T2c IN
++-----------+
+| cust_name |
++-----------+
+| Arun      |
+| Priya     |
++-----------+
+
+-- T2d ANY
++---------+------+
+| ship_id | cost |
++---------+------+
+|     102 |  350 |
+|     103 |  500 |
+|     104 |  450 |
+|     105 |  300 |
++---------+------+
+
+-- T2e ALL
++---------+------+
+| ship_id | cost |
++---------+------+
+|     103 |  500 |
++---------+------+
+
+-- T3a T2c as a join
++-----------+
+| cust_name |
++-----------+
+| Arun      |
+| Priya     |
++-----------+
+
+-- T3b T2d as a join
++---------+------+
+| ship_id | cost |
++---------+------+
+|     102 |  350 |
+|     103 |  500 |
+|     104 |  450 |
+|     105 |  300 |
++---------+------+
+
+-- T4 second highest cost per hub
++----------+-------------+
+| from_hub | second_cost |
++----------+-------------+
+|        1 |         350 |
+|        2 |         300 |
++----------+-------------+
+

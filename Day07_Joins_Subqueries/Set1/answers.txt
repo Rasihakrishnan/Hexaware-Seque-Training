@@ -1,0 +1,14 @@
+Task 3: T3a (join) is easy to read. T2d (ANY) is easier to read than its join T3b.
+Speed: the data is very small, so I could not see a real difference. EXPLAIN can be used to compare.
+
+Task 5: join choice
+Q1 INNER - need only shipments that have a carrier
+Q2 LEFT  - keep every hub
+Q3 SELF (LEFT) - supervisor is in the same table; keep the top person
+Q4 INNER - need matching customer and carrier
+Q5 LEFT  - keep every customer
+Q6 RIGHT - keep every carrier
+Q7 INNER (hubs twice) - from and to hub names
+Q8 LEFT  - keep shipments with no event
+Q9 INNER - only hubs that sent something
+Q10 SELF - compare employees with each other

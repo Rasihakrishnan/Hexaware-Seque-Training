@@ -1,0 +1,13 @@
+DROP DATABASE IF EXISTS logistics_db; CREATE DATABASE logistics_db; USE logistics_db;
+CREATE TABLE hubs(hub_id INT PRIMARY KEY, hub_name VARCHAR(20));
+CREATE TABLE carriers(carrier_id INT PRIMARY KEY, carrier_name VARCHAR(20));
+CREATE TABLE customers(cust_id INT PRIMARY KEY, cust_name VARCHAR(20));
+CREATE TABLE employees(emp_id INT PRIMARY KEY, emp_name VARCHAR(20), hub_id INT, supervisor_id INT);
+CREATE TABLE shipments(ship_id INT PRIMARY KEY, cust_id INT, carrier_id INT, from_hub INT, to_hub INT, cost INT, due_date DATE, delivered DATE);
+CREATE TABLE events(event_id INT PRIMARY KEY, ship_id INT, event_name VARCHAR(20));
+INSERT INTO hubs VALUES(1,'Coimbatore'),(2,'Chennai'),(3,'Madurai');
+INSERT INTO carriers VALUES(1,'BlueDart'),(2,'DTDC'),(3,'NewCarrier');
+INSERT INTO customers VALUES(1,'Arun'),(2,'Priya'),(3,'Ravi'),(4,'Meena');
+INSERT INTO employees VALUES(1,'Suresh',1,NULL),(2,'Latha',1,1),(3,'Kumar',2,1);
+INSERT INTO shipments VALUES(101,1,1,1,1,200,'2026-12-01','2026-12-01'),(102,1,2,1,2,350,'2026-12-02','2026-12-07'),(103,1,1,2,3,500,'2026-12-05','2026-12-06'),(104,2,2,1,2,450,'2026-12-08','2026-12-12'),(105,3,1,2,1,300,'2026-12-10','2026-12-10'),(106,2,2,2,3,250,'2026-12-15',NULL);
+INSERT INTO events VALUES(1,101,'DELIVERED'),(2,102,'DELAYED'),(3,104,'DELAYED'),(4,106,'IN_TRANSIT');
