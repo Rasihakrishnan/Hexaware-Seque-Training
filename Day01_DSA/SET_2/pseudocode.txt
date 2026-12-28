@@ -1,0 +1,42 @@
+Day 1 Set 2 - Banking
+
+QUESTION 1
+count = 0, low = 0, high = n - 1
+WHILE low <= high
+  mid = (low + high) / 2, count = count + 1
+  IF ids[mid] = target THEN stop
+  ELSE IF ids[mid] < target THEN low = mid + 1
+  ELSE high = mid - 1
+Binary: best 1, average about 15.7, worst 17
+Linear: best 1, average 50,000.5, worst 100,000
+
+QUESTION 2
+INSERTION SORT:
+  FOR i = 1 TO n - 1
+    key = a[i]
+    shift earlier items later than key one place right
+    put key in the gap
+MERGE SORT: split, sort halves, merge (equal times: left first)
+Stable sorts keep equal times in their original order,
+so the running balance stays correct
+
+QUESTION 3
+lastSeen = empty hash map
+FOR each posting in time order
+  key = account + amount + merchant
+  IF key exists AND time - lastSeen[key] <= 60 THEN flag duplicate
+  lastSeen[key] = time
+Hash map gives fast look-up of the last posting time
+
+QUESTION 4
+QUEUE (manual review): ENQUEUE at rear, DEQUEUE from front
+STACK (reverse adjustment): PUSH on top, POP from top
+
+QUESTION 5
+MINMAX(list):
+  IF one item THEN it is both min and max
+  split into halves and find MINMAX of each
+  RETURN smaller min and larger max
+BRUTE FORCE: scan once, updating min and max
+
+COMPLEXITY (average): binary O(log n), insertion sort O(n^2), merge sort O(n log n), hash map O(1), queue/stack O(1), min-max O(n)
