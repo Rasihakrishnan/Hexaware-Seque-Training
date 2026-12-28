@@ -1,0 +1,10 @@
+USE hospital_db;
+INSERT INTO patient VALUES(4,'Test','Karur');
+UPDATE patient SET address='Tiruppur' WHERE patient_id=2;
+DELETE FROM patient WHERE patient_id=4;
+SELECT p.patient_name,v.visit_date FROM visit v JOIN patient p ON p.patient_id=v.patient_id WHERE v.visit_date BETWEEN '2026-11-01' AND '2026-11-30';
+SELECT d.dept_name,doc.doctor_name FROM doctor doc JOIN department d ON d.dept_id=doc.dept_id ORDER BY d.dept_name;
+CREATE DATABASE practice_db; CREATE TABLE practice_db.old_name(id INT);
+RENAME TABLE practice_db.old_name TO practice_db.new_name; SHOW TABLES FROM practice_db;
+DROP DATABASE practice_db; CREATE DATABASE practice_db; SHOW TABLES FROM practice_db;
+DROP DATABASE practice_db;
