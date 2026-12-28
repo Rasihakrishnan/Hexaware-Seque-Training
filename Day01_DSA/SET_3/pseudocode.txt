@@ -1,0 +1,40 @@
+Day 1 Set 3 - Hospital
+
+QUESTION 1
+LINEAR: check each patient ID until found
+BINARY: check middle of sorted IDs, discard half, repeat
+Time 1,000 look-ups of each
+Binary is faster: O(log n) against O(n)
+
+QUESTION 2
+BEFORE(a, b): more urgent, OR same urgency and arrived earlier
+SELECTION SORT:
+  FOR i = 0 TO n - 2
+    find first item among i..n-1; swap it into position i
+QUICK SORT:
+  choose pivot; move items before it to the left
+  repeat for both sides
+Count swaps and time both
+
+QUESTION 3
+seen = empty hash set
+FOR each booking
+  key = patientId + slot
+  IF key in seen THEN report double booking ELSE add key
+A list scan for every booking costs O(n^2) in total
+
+QUESTION 4
+QUEUE (walk-in tokens): ENQUEUE at rear, DEQUEUE from front
+STACK (recent patients): PUSH viewed patient, POP most recent
+
+QUESTION 5
+Sort slots by end time; best[0] = 0
+FOR i = 1 TO n
+  p = number of earlier slots ending by the start of slot i
+  best[i] = maximum of best[i-1] and 1 + best[p]
+GREEDY comparison:
+  earliest finish first also gives the maximum
+  earliest start first can give fewer
+
+TRACE (selection sort on urgency): 3,1,2,1,3 -> 1,3,2,1,3 -> 1,1,2,3,3
+COMPLEXITY: binary O(log n), selection O(n^2), quick O(n log n) average, hash set O(1) average
