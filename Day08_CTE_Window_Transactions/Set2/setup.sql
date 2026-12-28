@@ -1,0 +1,4 @@
+DROP DATABASE IF EXISTS air8; CREATE DATABASE air8; USE air8;
+CREATE TABLE seats(flight VARCHAR(6), seat VARCHAR(4), status VARCHAR(10), PRIMARY KEY(flight,seat));
+CREATE TABLE bookings(id INT AUTO_INCREMENT PRIMARY KEY, flight VARCHAR(6), seat VARCHAR(4), passenger VARCHAR(20), fare INT, UNIQUE(flight,seat));
+INSERT INTO seats VALUES('AI101','1A','FREE'),('AI101','1B','FREE'),('AI101','1C','FREE'),('AI101','1D','FREE'),('AI102','1A','FREE'),('AI102','1B','FREE');

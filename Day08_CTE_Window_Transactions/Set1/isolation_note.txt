@@ -1,0 +1,4 @@
+Autocommit ON (default): each statement is saved at once. With SET autocommit=0, changes can be rolled back until COMMIT.
+READ COMMITTED: a second SELECT in the same transaction sees changes another session has committed.
+REPEATABLE READ (InnoDB default): a second normal SELECT shows the same value as the first.
+To test: run two_sessions.sql in two windows.

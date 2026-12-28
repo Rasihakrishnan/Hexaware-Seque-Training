@@ -1,0 +1,218 @@
+########## reservation.sql ##########
+--------------
+CREATE PROCEDURE reserve(IN p_cust VARCHAR(20), IN p_pid INT, IN p_qty INT)
+BEGIN
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+  START TRANSACTION;
+  INSERT INTO orders(customer) VALUES(p_cust);
+  SET @o=LAST_INSERT_ID();
+  UPDATE products SET stock=stock-p_qty WHERE pid=p_pid AND stock>=p_qty;
+  IF ROW_COUNT()=0 THEN
+    ROLLBACK; SELECT 'Not enough stock, rolled back' AS result;
+  ELSE
+    INSERT INTO order_lines VALUES(@o,p_pid,p_qty);
+    COMMIT; SELECT 'Order placed' AS result;
+  END IF;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL reserve('Arun',1,5)
+--------------
+
++--------------+
+| result       |
++--------------+
+| Order placed |
++--------------+
+1 row in set
+
+Query OK, 0 rows affected
+
+--------------
+CALL reserve('Priya',4,10)
+--------------
+
++-------------------------------+
+| result                        |
++-------------------------------+
+| Not enough stock, rolled back |
++-------------------------------+
+1 row in set
+
+Query OK, 0 rows affected
+
+--------------
+SELECT * FROM orders
+--------------
+
++-----+----------+
+| oid | customer |
++-----+----------+
+|   1 | Arun     |
++-----+----------+
+1 row in set
+
+--------------
+SELECT * FROM order_lines
+--------------
+
++------+------+------+
+| oid  | pid  | qty  |
++------+------+------+
+|    1 |    1 |    5 |
++------+------+------+
+1 row in set
+
+--------------
+SELECT pid,stock FROM products
+--------------
+
++-----+-------+
+| pid | stock |
++-----+-------+
+|   1 |    45 |
+|   2 |     5 |
+|   3 |    20 |
+|   4 |     2 |
+|   5 |    40 |
+|   6 |    30 |
++-----+-------+
+6 rows in set
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+UPDATE products p JOIN order_lines l ON l.pid=p.pid SET p.stock=p.stock+l.qty WHERE l.oid=1
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+DELETE FROM order_lines WHERE oid=1
+--------------
+
+Query OK, 1 row affected
+
+--------------
+DELETE FROM orders WHERE oid=1
+--------------
+
+Query OK, 1 row affected
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT pid,stock FROM products
+--------------
+
++-----+-------+
+| pid | stock |
++-----+-------+
+|   1 |    50 |
+|   2 |     5 |
+|   3 |    20 |
+|   4 |     2 |
+|   5 |    40 |
+|   6 |    30 |
++-----+-------+
+6 rows in set
+
+--------------
+CREATE TABLE log_myisam(msg VARCHAR(30)) ENGINE=MyISAM
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+INSERT INTO log_myisam VALUES('order placed')
+--------------
+
+Query OK, 1 row affected
+
+--------------
+ROLLBACK
+--------------
+
+Query OK, 0 rows affected, 1 warning
+
+--------------
+SELECT * FROM log_myisam
+--------------
+
++--------------+
+| msg          |
++--------------+
+| order placed |
++--------------+
+1 row in set
+
+Bye
+
+########## rank_report.sql ##########
+--------------
+SELECT name,category,stock FROM products p WHERE stock<(SELECT AVG(stock) FROM products x WHERE x.category=p.category)
+--------------
+
++------+-------------+-------+
+| name | category    | stock |
++------+-------------+-------+
+| Book | Stationery  |     5 |
+| Cap  | Accessories |     2 |
+| File | Stationery  |    30 |
++------+-------------+-------+
+3 rows in set
+
+--------------
+WITH t AS (SELECT p.category,p.name,SUM(s.amount) AS total FROM sales s JOIN products p ON p.pid=s.pid GROUP BY p.category,p.pid,p.name),
+r AS (SELECT t.*, ROW_NUMBER() OVER (PARTITION BY category ORDER BY total DESC) AS rn FROM t)
+SELECT * FROM r WHERE rn<=3
+--------------
+
++-------------+------+-------+----+
+| category    | name | total | rn |
++-------------+------+-------+----+
+| Accessories | Bag  |  3300 |  1 |
+| Stationery  | Pen  |  1800 |  1 |
+| Stationery  | Book |  1700 |  2 |
+| Stationery  | File |   300 |  3 |
++-------------+------+-------+----+
+4 rows in set
+
+--------------
+SELECT pid,sale_month,amount, amount-LAG(amount) OVER w AS change_from_last, LEAD(amount) OVER w AS next_month FROM sales WINDOW w AS (PARTITION BY pid ORDER BY sale_month)
+--------------
+
++------+------------+--------+------------------+------------+
+| pid  | sale_month | amount | change_from_last | next_month |
++------+------------+--------+------------------+------------+
+|    1 | 2026-10-01 |    500 |             NULL |        700 |
+|    1 | 2026-11-01 |    700 |              200 |        600 |
+|    1 | 2026-12-01 |    600 |             -100 |       NULL |
+|    2 | 2026-10-01 |    900 |             NULL |        800 |
+|    2 | 2026-11-01 |    800 |             -100 |       NULL |
+|    3 | 2026-11-01 |   1500 |             NULL |       1800 |
+|    3 | 2026-12-01 |   1800 |              300 |       NULL |
+|    5 | 2026-11-01 |    100 |             NULL |       NULL |
+|    6 | 2026-11-01 |    300 |             NULL |       NULL |
++------+------------+--------+------------------+------------+
+9 rows in set
+
+Bye

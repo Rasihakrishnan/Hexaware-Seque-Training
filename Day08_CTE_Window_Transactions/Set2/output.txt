@@ -1,0 +1,208 @@
+########## booking_transaction.sql ##########
+--------------
+CREATE PROCEDURE book(IN p_f VARCHAR(6), IN p_s VARCHAR(4), IN p_name VARCHAR(20), IN p_fare INT)
+BEGIN
+  DECLARE v VARCHAR(10);
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
+  START TRANSACTION;
+  SELECT status INTO v FROM seats WHERE flight=p_f AND seat=p_s FOR UPDATE;
+  IF v='FREE' THEN
+    INSERT INTO bookings(flight,seat,passenger,fare) VALUES(p_f,p_s,p_name,p_fare);
+    UPDATE seats SET status='BOOKED' WHERE flight=p_f AND seat=p_s;
+    COMMIT; SELECT 'Booked' AS result;
+  ELSE
+    ROLLBACK; SELECT 'Seat not available' AS result;
+  END IF;
+END
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+CALL book('AI101','1A','Arun',5000)
+--------------
+
++--------+
+| result |
++--------+
+| Booked |
++--------+
+1 row in set
+
+Query OK, 0 rows affected
+
+--------------
+CALL book('AI101','1B','Priya',5000)
+--------------
+
++--------+
+| result |
++--------+
+| Booked |
++--------+
+1 row in set
+
+Query OK, 0 rows affected
+
+--------------
+CALL book('AI101','1C','Ravi',4000)
+--------------
+
++--------+
+| result |
++--------+
+| Booked |
++--------+
+1 row in set
+
+Query OK, 0 rows affected
+
+--------------
+CALL book('AI102','1A','Meena',6000)
+--------------
+
++--------+
+| result |
++--------+
+| Booked |
++--------+
+1 row in set
+
+Query OK, 0 rows affected
+
+--------------
+CALL book('AI102','1B','John',3000)
+--------------
+
++--------+
+| result |
++--------+
+| Booked |
++--------+
+1 row in set
+
+Query OK, 0 rows affected
+
+--------------
+CALL book('AI101','1A','Late',5000)
+--------------
+
++--------------------+
+| result             |
++--------------------+
+| Seat not available |
++--------------------+
+1 row in set
+
+Query OK, 0 rows affected
+
+Bye
+
+########## ranking_report.sql ##########
+--------------
+SELECT flight,passenger,fare, RANK() OVER (PARTITION BY flight ORDER BY fare DESC) AS rnk, DENSE_RANK() OVER (PARTITION BY flight ORDER BY fare DESC) AS dense_rnk FROM bookings
+--------------
+
++--------+-----------+------+-----+-----------+
+| flight | passenger | fare | rnk | dense_rnk |
++--------+-----------+------+-----+-----------+
+| AI101  | Arun      | 5000 |   1 |         1 |
+| AI101  | Priya     | 5000 |   1 |         1 |
+| AI101  | Ravi      | 4000 |   3 |         2 |
+| AI102  | Meena     | 6000 |   1 |         1 |
+| AI102  | John      | 3000 |   2 |         2 |
++--------+-----------+------+-----+-----------+
+5 rows in set
+
+--------------
+WITH r AS (SELECT id,flight,passenger,fare FROM bookings)
+SELECT flight,passenger,fare, RANK() OVER (PARTITION BY flight ORDER BY fare DESC) AS rnk, SUM(fare) OVER (PARTITION BY flight ORDER BY id) AS running_total FROM r
+--------------
+
++--------+-----------+------+-----+---------------+
+| flight | passenger | fare | rnk | running_total |
++--------+-----------+------+-----+---------------+
+| AI101  | Arun      | 5000 |   1 |          5000 |
+| AI101  | Priya     | 5000 |   1 |         10000 |
+| AI101  | Ravi      | 4000 |   3 |         14000 |
+| AI102  | Meena     | 6000 |   1 |          6000 |
+| AI102  | John      | 3000 |   2 |          9000 |
++--------+-----------+------+-----+---------------+
+5 rows in set
+
+--------------
+SELECT flight,passenger,fare FROM bookings b WHERE fare>(SELECT AVG(fare) FROM bookings x WHERE x.flight=b.flight)
+--------------
+
++--------+-----------+------+
+| flight | passenger | fare |
++--------+-----------+------+
+| AI101  | Arun      | 5000 |
+| AI101  | Priya     | 5000 |
+| AI102  | Meena     | 6000 |
++--------+-----------+------+
+3 rows in set
+
+Bye
+
+########## two_sessions.sql ##########
+=== Window A ===
+--------------
+START TRANSACTION
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+SELECT status FROM seats WHERE flight='AI101' AND seat='1D' FOR UPDATE
+--------------
+
++--------+
+| status |
++--------+
+| FREE   |
++--------+
+1 row in set
+
+--------------
+DO SLEEP(4)
+--------------
+
+Query OK, 0 rows affected
+
+--------------
+INSERT INTO bookings(flight,seat,passenger,fare) VALUES('AI101','1D','Window A',4500)
+--------------
+
+Query OK, 1 row affected
+
+--------------
+UPDATE seats SET status='BOOKED' WHERE flight='AI101' AND seat='1D'
+--------------
+
+Query OK, 1 row affected
+Rows matched: 1  Changed: 1  Warnings: 0
+
+--------------
+COMMIT
+--------------
+
+Query OK, 0 rows affected
+
+Bye
+
+=== Window B (started 1 second later) ===
+--------------
+CALL book('AI101','1D','Window B',4500)
+--------------
+
++--------------------+
+| result             |
++--------------------+
+| Seat not available |
++--------------------+
+1 row in set
+
+Query OK, 0 rows affected
+
+Bye

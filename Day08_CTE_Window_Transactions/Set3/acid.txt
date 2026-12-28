@@ -1,0 +1,5 @@
+Atomicity: stock change, order and order line all happen, or none.
+Consistency: an order is not accepted if stock is not enough, so stock does not go negative.
+Isolation: two buyers cannot both take the last item because the row is locked during update.
+Durability: after COMMIT the order stays even if the server restarts.
+Breaking it: log_myisam uses MyISAM, so ROLLBACK did not remove the row.

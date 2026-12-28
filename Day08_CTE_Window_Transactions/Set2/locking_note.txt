@@ -1,0 +1,2 @@
+Window A locks seat 1D with FOR UPDATE. Window B asks for the same row and has to wait.
+After A commits, B continues, sees BOOKED and does not book it. So the seat is not sold twice.
